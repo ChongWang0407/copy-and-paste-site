@@ -3,8 +3,8 @@ import { gsap } from 'gsap';
 import Hero from './components/Hero';
 import Features from './components/Features';
 import MagneticButton from './components/MagneticButton';
-import { AppleIcon, ArrowIcon, GitHubIcon } from './components/Icons';
-import { DOWNLOAD_URL, GITHUB_URL } from './config';
+import { AppleIcon, ArrowIcon, BilibiliIcon, GitHubIcon } from './components/Icons';
+import { BILIBILI_URL, DOWNLOAD_URL, GITHUB_URL } from './config';
 import { paintGradient } from './gradientText';
 
 const APP_NAME = 'Copy & Paste';
@@ -63,6 +63,7 @@ const App = () => {
 
     const finish = () => {
       document.documentElement.classList.remove('is-intro');
+      gsap.set(q('.nav-pill'), { clearProps: 'clipPath' });
       sessionStorage.setItem(INTRO_KEY, '1');
       setStage('hero');
     };
@@ -73,6 +74,7 @@ const App = () => {
       const name = q('.brand-name')[0];
       const chars = q('.brand-char');
       const pill = q('.nav-pill')[0];
+      const pillRadius = getComputedStyle(pill).borderRadius;
       const github = q('.nav-right, .nav-tag');
 
       const navBox = nav.getBoundingClientRect();
@@ -101,7 +103,7 @@ const App = () => {
       const inset = Math.max(0, (navBox.width - brandW - 40) / 2);
 
       gsap.set(nav, { autoAlpha: 1, y: dy });
-      gsap.set(pill, { opacity: 0, clipPath: `inset(0px ${inset}px round 999px)` });
+      gsap.set(pill, { opacity: 0, clipPath: `inset(0px ${inset}px round ${pillRadius})` });
       gsap.set(github, { opacity: 0, x: -10 });
       gsap.set(logo, { x: logoSoloX, scale: 0.5, rotate: -18, opacity: 0 });
       gsap.set(name, { x: nameGroupX, scale: NAME_SCALE });
@@ -116,7 +118,7 @@ const App = () => {
         .to([logo, name], { x: centerShift, scale: 1, duration: 0.7, ease: 'expo.inOut' }, 1.9)
         .to(pill, { opacity: 1, duration: 0.4, ease: 'power1.out' }, 2.25)
         // 胶囊左右拉宽成标题栏，品牌同步滑到左侧，GitHub 按钮淡入
-        .to(pill, { clipPath: 'inset(0px 0px round 999px)', duration: 0.85, ease: 'expo.inOut' }, 2.5)
+        .to(pill, { clipPath: `inset(0px 0px round ${pillRadius})`, duration: 0.85, ease: 'expo.inOut' }, 2.5)
         .to([logo, name], { x: 0, duration: 0.85, ease: 'expo.inOut' }, 2.5)
         .to(github, { opacity: 1, x: 0, duration: 0.5, ease: 'power2.out' }, 2.95)
         .to('.bg-orbs', { opacity: 1, duration: 1.2, ease: 'power1.inOut' }, 2.4)
@@ -178,6 +180,13 @@ const App = () => {
             <a className="btn-rainbow btn-nav" href={DOWNLOAD_URL} target="_blank" rel="noreferrer">
               <AppleIcon />
               <span>Download</span>
+            </a>
+          </MagneticButton>
+          <MagneticButton strength={0.3} maxDistance={8}>
+            <a className="btn-rainbow btn-nav" href={BILIBILI_URL} target="_blank" rel="noreferrer">
+              <BilibiliIcon />
+              <span>bilibili</span>
+              <ArrowIcon className="btn-nav__arrow" />
             </a>
           </MagneticButton>
           <MagneticButton strength={0.3} maxDistance={8}>

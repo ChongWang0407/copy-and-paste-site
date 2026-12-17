@@ -9,6 +9,20 @@ const VideoFrame = ({ onPlayingChange }) => {
   const videoRef = useRef(null);
   const [playing, setPlaying] = useState(false);
   const [nudge, setNudge] = useState(false);
+  const retryRef = useRef(0);
+
+  const handleVideoError = () => {
+    const v = videoRef.current;
+    if (!v || retryRef.current >= 3) return;
+    retryRef.current += 1;
+    window.setTimeout(() => {
+      if (!videoRef.current) return;
+      const sep = VIDEO_SRC.includes('?') ? '&' : '?';
+      videoRef.current.src = `${VIDEO_SRC}${sep}r=${Date.now()}`;
+      videoRef.current.load();
+      if (playing) videoRef.current.play().catch(() => {});
+    }, 700 * retryRef.current);
+  };
 
   const handlePlay = () => {
     if (!VIDEO_SRC) {
@@ -40,6 +54,7 @@ const VideoFrame = ({ onPlayingChange }) => {
               setPlaying(false);
               onPlayingChange?.(false);
             }}
+            onError={handleVideoError}
           />
         )}
 
